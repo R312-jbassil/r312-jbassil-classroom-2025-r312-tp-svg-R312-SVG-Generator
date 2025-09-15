@@ -1,0 +1,65 @@
+---
+
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout>
+	<div class="flex flex-col h-full glass bg-primary glass">
+		<div class=" mx-auto grid grid-cols-2 gap-4  flex-1 w-screen p-4 ">
+			<div class="bg-gradient-to-b from-white to-gray-200 rounded-box flex items-center justify-center h-full ">
+                <div id="svg-container" class="w-full h-full flex items-center justify-center">
+                    
+                    
+                </div>
+			</div>
+			<div class="flex items-center justify-center h-full">
+				<div class="mockup-code w-full h-full">
+					<pre><code id="svg-output">SVG code will appear here</code></pre>
+				</div>
+			</div>
+		</div>
+		<div
+			class="flex items-center justify-center  w-full p-4 left-0">
+			<textarea class="textarea w-full" placeholder="Prompt" id="user-prompt"></textarea>
+			<button class="btn btn-secondary ml-4" id="generate-button">Generate</button>
+		</div>
+	</div>
+</Layout>
+
+<script>
+    //@ts-nocheck
+    const generateButton = document.getElementById("generate-button");
+	
+	async function generateSVG(prompt) {
+		console.log('Generating SVG for prompt:', prompt);
+		const res = await fetch('/api/generateSVG', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ prompt }),
+		});
+		const data = await res.json();
+		return data.svg;
+	}
+
+	async function handleSubmit() {
+        let prompt = "";
+        let svgCode = "";
+        const promptElement = document.getElementById("user-prompt");
+        prompt = promptElement ? promptElement.value : "";
+        console.log('submitted: ', prompt);
+        const svgContainer = document.getElementById("svg-container");
+        // Show loading spinner
+        svgContainer.innerHTML = `<span class="loading loading-ring loading-xl"></span>`;
+        generateButton.disabled = true;
+        let svgOutput = document.getElementById("svg-output");
+        svgCode = await generateSVG(prompt);
+        console.log('svgCode: ', svgCode);
+        svgOutput.textContent = svgCode;
+        svgContainer.innerHTML = svgCode;
+        generateButton.disabled = false;
+
+	}
+	if (generateButton) {
+		generateButton.addEventListener("click", handleSubmit);
+	}
+</script>
